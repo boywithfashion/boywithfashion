@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Montserrat;src:url(../assets/fonts/montserrat-latin-ext-900-normal.woff2);font-weight:900}body{margin:0}</style></head>
+<body><canvas id="c" width="2400" height="2200"></canvas>
+<script src="../js/chars.js"></script>
+<script>
+document.fonts.load('900 40px Montserrat').then(()=>{
+const ctx=document.getElementById('c').getContext('2d');
+ctx.fillStyle='#f3ead8';ctx.fillRect(0,0,2400,2200);
+const ex=['normal','happy','grin','shock','scream','smug','angry','sad','cry','scared','evil','sleepy','confused','innocent','melt','dizzy','chew','wink'];
+ctx.font='900 22px Montserrat';
+// full bodies row
+const poses=[['rudy','normal','down'],['rudy','grin','hips'],['rudy','shock','head'],['mia','smug','cross'],['mia','evil','rub'],['mom','angry','hips'],['mom','stern','down']];
+poses.forEach((p,i)=>{RM.drawChar(ctx,{kind:p[0],x:160+i*320,y:560,s:1,expr:p[1],armL:RM.ARMS[p[2]].L,armR:RM.ARMS[p[2]].R},1.0);});
+['rudy','mia','mom'].forEach((k,row)=>{ex.forEach((e,i)=>{const x=90+i*128,y=760+row*480;
+ ctx.save();ctx.translate(x,y+200);ctx.scale(0.55,0.55);RM.drawChar(ctx,{kind:k,x:0,y:0,s:1,expr:e,noLegs:true,noShadow:true},1.1);ctx.restore();
+ ctx.fillStyle='#333';ctx.fillText(e,x-40,y+330);});});
+window.done=true;});
+</script></body></html>
