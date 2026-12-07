@@ -199,14 +199,21 @@
         ctx.restore();
       });
     }
-    // panel: hinged on the near edge (z0), swings down into the hallway
-    const ang = open * 1.25; // radians from closed
+    // panel: hinged on the FAR edge (z1) and swings down, so the dark opening faces the viewer
+    const ang = open * 1.35; // radians from closed
     const L = z1 - z0;
-    const tip = (X) => P3(X, CH - Math.sin(ang) * L, z0 + Math.cos(ang) * L);
-    const pa = P3(x0, CH, z0), pb = P3(x1, CH, z0), pc = tip(x1), pd = tip(x0);
-    poly(ctx, [pa, pb, pc, pd]); blob(ctx, open > 0.02 ? '#d8cbb2' : '#ece2cc', 5);
-    if (open < 0.02) {
-      // panel inset
+    const tip = (X) => P3(X, CH - Math.sin(ang) * L, z1 - Math.cos(ang) * L);
+    const pa = P3(x0, CH, z1), pb = P3(x1, CH, z1), pc = tip(x1), pd = tip(x0);
+    if (open > 0.02) {
+      // rim of the opening catches a little light so it reads as a hole in the ceiling
+      poly(ctx, [a, b, c, d]); ctx.lineWidth = 8; ctx.strokeStyle = '#fffaf0'; ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+      // ladder-less hanging panel + its underside edge
+      poly(ctx, [pa, pb, pc, pd]); blob(ctx, '#e3d6bc', 5);
+      const ia = P3(x0 + 0.05, CH - Math.sin(ang) * L * 0.1, z1 - Math.cos(ang) * L * 0.1), ib = P3(x1 - 0.05, CH - Math.sin(ang) * L * 0.1, z1 - Math.cos(ang) * L * 0.1);
+      const ic = P3(x1 - 0.05, CH - Math.sin(ang) * L * 0.9, z1 - Math.cos(ang) * L * 0.9), id = P3(x0 + 0.05, CH - Math.sin(ang) * L * 0.9, z1 - Math.cos(ang) * L * 0.9);
+      poly(ctx, [ia, ib, ic, id]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(80,60,40,0.4)'; ctx.stroke();
+    } else {
+      poly(ctx, [a, b, c, d]); blob(ctx, '#ece2cc', 5);
       const ia = P3(x0 + 0.05, CH, z0 + 0.03), ib = P3(x1 - 0.05, CH, z0 + 0.03), ic = P3(x1 - 0.05, CH, z1 - 0.03), id = P3(x0 + 0.05, CH, z1 - 0.03);
       poly(ctx, [ia, ib, ic, id]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(80,60,40,0.4)'; ctx.stroke();
     }

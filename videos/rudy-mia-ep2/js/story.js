@@ -90,15 +90,16 @@
     if (k <= 0) return;
     const { x0, x1, z0, z1 } = RM.HATCH;
     const a = RM.H_P3(x0, 2, z0), b = RM.H_P3(x1, 2, z0), d = RM.H_P3(x0, 2, z1);
-    const cx = (a[0] + b[0]) / 2 + look * 40, cy = (a[1] + d[1]) / 2 + 6;
+    const cx = (a[0] + b[0]) / 2 + look * 40, cy = a[1] + (d[1] - a[1]) * 0.42;
     const bl = (t % 2.3) > 2.15 ? 0.15 : 1;
     [-1, 1].forEach((sd) => {
       const ex = cx + sd * 34, ey = cy;
       const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, 60);
-      g.addColorStop(0, `rgba(255,230,90,${0.6 * k})`); g.addColorStop(1, 'rgba(255,230,90,0)');
+      g.addColorStop(0, `rgba(255,70,40,${0.75 * k})`); g.addColorStop(0.5, `rgba(255,40,20,${0.3 * k})`); g.addColorStop(1, 'rgba(255,40,20,0)');
       ctx.fillStyle = g; ctx.fillRect(ex - 60, ey - 60, 120, 120);
       ctx.save(); ctx.translate(ex, ey); ctx.scale(1, bl);
-      ctx.beginPath(); ctx.ellipse(0, 0, 16, 11, sd * -0.25, 0, TAU); ctx.fillStyle = `rgba(255,236,120,${k})`; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 0, 17, 12, sd * -0.25, 0, TAU); ctx.fillStyle = `rgba(230,30,20,${k})`; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 0, 11, 8, sd * -0.25, 0, TAU); ctx.fillStyle = `rgba(255,226,70,${k})`; ctx.fill();
       ctx.beginPath(); ctx.ellipse(0, 0, 3.5, 9, 0, 0, TAU); ctx.fillStyle = `rgba(20,10,0,${k})`; ctx.fill();
       ctx.restore();
     });
@@ -118,7 +119,7 @@
     };
     const cam = camLerp({ x: 580, y: 800, z: 1.2 }, { x: 590, y: 760, z: 1.34 }, ease(clamp(lt / 2.4)));
     scene(ctx, t, {
-      set: 'hall', mode: 'night', cam, hatch: 0.32, shake: lt < 0.5 ? 6 * (1 - lt / 0.5) : 0,
+      set: 'hall', mode: 'night', cam, hatch: 1, shake: lt < 0.5 ? 6 * (1 - lt / 0.5) : 0,
       body: (g) => drawChar(g, rudy, t),
       dark: 0.84, lights: (c) => [moon(c), headLight(rudy, 2.2), { cone: true, from: rudy._handScr || [0, 0], dir: -1.2, len: 1000, spread: 0.2, k: 0.75 }],
       post: (g) => hatchEyes(g, t, 1, Math.sin(t * 1.3) * 0.3),
@@ -227,7 +228,7 @@
 
   // S6 3 AM: Rudy hides with the string; the hatch creaks open... eyes (12.8–15.2)
   shot(12.8, 15.2, (ctx, lt, t) => {
-    const open = ease(seg(t, 13.7, 14.4)) * 0.75;
+    const open = ease(seg(t, 13.7, 14.4));
     const eyes = seg(t, 14.35, 14.6);
     const rudy = {
       kind: 'rudy', x: RUDY_HIDE.x, y: RUDY_HIDE.y, s: RUDY_HIDE.s, expr: t > 14.4 ? 'scared' : 'sneaky', look: t > 13.9 ? [0.6, -1] : [0.9, 0.2], blink: t > 13.9 ? 0 : RM.blinkAt(t, 1),
@@ -260,7 +261,7 @@
     };
     if (rudy.expr === 'angry') rudy.exprMod = { red: 0, steam: 0 };
     const c = scene(ctx, t, {
-      set: 'hall', mode: 'night', hatch: 0.75, cam: { x: 545, y: 1180, z: 1.22 }, shake: landed && t < 15.9 ? 16 * (1 - seg(t, 15.52, 15.9)) : 0,
+      set: 'hall', mode: 'night', hatch: 1, cam: { x: 545, y: 1180, z: 1.22 }, shake: landed && t < 15.9 ? 16 * (1 - seg(t, 15.52, 15.9)) : 0,
       body: (g) => {
         RM.boxTrap(g, TRAP.x, TRAP.y, TRAP.s, box, { stringTo: (RUDY_HIDE.x - TRAP.x) / TRAP.s + 70, t, shake: landed ? 0.6 : 0 });
         if (!landed) cookieUnder(g, 1.2);
@@ -272,7 +273,7 @@
         if (landed) RM.dust(g, TRAP.x, TRAP.y, seg(t, 15.52, 16.2), 9);
       },
       dark: 0.8, lights: (c2) => { const [x, y] = w2s(c2, TRAP.x, TRAP.y - 60); return [moon(c2), headLight(rudy, 2.1), { x, y, r: 300, k: 0.65 }]; },
-      post: (g) => { if (drop < 1) { const yy = lerp(420, TRAP.y - 40, RM.easeIn(drop)); [-1, 1].forEach((sd) => { g.beginPath(); g.ellipse(TRAP.x + sd * 14, yy - 8, 7, 5, 0, 0, TAU); g.fillStyle = '#ffe66b'; g.fill(); }); } },
+      post: (g) => { if (drop < 1) { const yy = lerp(420, TRAP.y - 40, RM.easeIn(drop)); [-1, 1].forEach((sd) => { g.beginPath(); g.ellipse(TRAP.x + sd * 14, yy - 8, 7, 5, 0, 0, TAU); g.fillStyle = '#ffe14d'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#e8261a'; g.stroke(); }); } },
     });
     if (landed && t < 16.0) RM.burst(ctx, 540, 1250, 200 * back(seg(t, 15.52, 15.7)), -0.1, 'THUD!', '#fff', '#ffe14d');
   });
@@ -286,14 +287,14 @@
       armR: [lerp(1.2, 1.7, raise), lerp(1.6, 2.2, raise)], armL: [1.0, 1.9], holdL: (g) => RM.flashlight(g), sq: 0.06,
     };
     scene(ctx, t, {
-      set: 'hall', mode: 'night', hatch: 0.75, cam: camLerp({ x: 500, y: 1360, z: 1.75 }, { x: 520, y: 1380, z: 1.95 }, ease(lt / 2.8)),
+      set: 'hall', mode: 'night', hatch: 1, cam: camLerp({ x: 500, y: 1360, z: 1.75 }, { x: 520, y: 1380, z: 1.95 }, ease(lt / 2.8)),
       body: (g) => {
         if (raise > 0.05) { g.save(); g.fillStyle = '#05040a'; g.beginPath(); g.ellipse(TRAP.x, TRAP.y - 30, 100, 30 + raise * 40, 0, 0, TAU); g.fill(); g.restore(); }
         RM.boxTrap(g, TRAP.x, TRAP.y, TRAP.s, 1, { t, shake: raise > 0 ? 0.25 : 1, raise });
         drawChar(g, rudy, t);
       },
       dark: 0.8, lights: (c) => [headLight(rudy, 2.0), { cone: true, from: rudy._handScr || [0, 0], dir: 0.35, len: 700, spread: 0.3, k: 0.8 }],
-      post: (g) => { if (raise > 0.2) [-1, 1].forEach((sd) => { g.beginPath(); g.ellipse(TRAP.x + sd * 22, TRAP.y - 30, 10, 8 * (t % 1.4 > 1.3 ? 0.2 : 1), 0, 0, TAU); g.fillStyle = '#ffe66b'; g.fill(); }); },
+      post: (g) => { if (raise > 0.2) [-1, 1].forEach((sd) => { g.beginPath(); g.ellipse(TRAP.x + sd * 22, TRAP.y - 30, 10, 8 * (t % 1.4 > 1.3 ? 0.2 : 1), 0, 0, TAU); g.fillStyle = '#ffe14d'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#e8261a'; g.stroke(); }); },
     });
     if (lt < 1.6) RM.label(ctx, 'GRRRR...', 760, 640 + Math.sin(t * 30) * 6, 82, -0.05, back(seg(lt, 0.05, 0.25)), '#ff6b5b');
   });
@@ -308,7 +309,7 @@
     };
     const hop = back(seg(t, 19.6, 19.8));
     scene(ctx, t, {
-      set: 'hall', mode: 'night', hatch: 0.75, cam: camLerp({ x: 600, y: 1360, z: 1.8 }, { x: 620, y: 1380, z: 2.0 }, ease(lt / 1.6)),
+      set: 'hall', mode: 'night', hatch: 1, cam: camLerp({ x: 600, y: 1360, z: 1.8 }, { x: 620, y: 1380, z: 2.0 }, ease(lt / 1.6)),
       body: (g) => {
         g.save(); g.translate(TRAP.x + 250, TRAP.y); g.rotate(0.5); RM.boxTrap(g, 0, 0, TRAP.s * 0.95, 1); g.restore();
         for (let i = 0; i < 6; i++) { const r = RM.rng(i + 7); RM.cookie(g, TRAP.x - 60 + r() * 120, TRAP.y - 6 + r() * 10, 6 + r() * 4); }
@@ -337,7 +338,7 @@
     });
     const rudy = { kind: 'rudy', x: R.x, y: R.y, s: R.s, expr: 'shock', look: [1, -0.2], blink: 0, armR: [1.4, 2.4], armL: [1.0, 1.9], holdL: (g) => RM.flashlight(g) };
     scene(ctx, t, {
-      set: 'hall', mode: 'night', hatch: 0.75, cam: camLerp({ x: 700, y: 1330, z: 1.45 }, { x: 720, y: 1320, z: 1.6 }, ease(lt / 2.1)),
+      set: 'hall', mode: 'night', hatch: 1, cam: camLerp({ x: 700, y: 1330, z: 1.45 }, { x: 720, y: 1320, z: 1.6 }, ease(lt / 2.1)),
       body: (g) => {
         g.save(); g.translate(TRAP.x + 250, TRAP.y); g.rotate(0.5); RM.boxTrap(g, 0, 0, TRAP.s * 0.95, 1); g.restore();
         RM.kitten(g, TRAP.x, TRAP.y, 0.95, { t, expr: t > 22.3 ? 'happy' : 'normal', look: [1, -0.4], face: 1, tail: 0.2 });
@@ -357,7 +358,7 @@
       headDY: lt < 0.3 ? -Math.sin((lt / 0.3) * Math.PI) * 30 : 0, shake: 2.5,
     };
     scene(ctx, t, {
-      set: 'hall', mode: 'lit', hatch: 0.75, cam: camLerp({ x: M.x, y: 1000, z: 1.9 }, { x: M.x, y: 990, z: 2.1 }, easeOut(lt / 2)), shake: 7 * (1 - clamp(lt / 1.2)) + 2,
+      set: 'hall', mode: 'lit', hatch: 1, cam: camLerp({ x: M.x, y: 1000, z: 1.9 }, { x: M.x, y: 990, z: 2.1 }, easeOut(lt / 2)), shake: 7 * (1 - clamp(lt / 1.2)) + 2,
       body: (g) => drawChar(g, mom, t),
     });
     if (lt < 0.12) { ctx.fillStyle = `rgba(255,250,220,${0.7 * (1 - lt / 0.12)})`; ctx.fillRect(0, 0, 1080, 1920); }
@@ -384,7 +385,7 @@
     };
     const rudy = { kind: 'rudy', x: R.x, y: R.y, s: R.s, expr: 'shock', look: [1, -0.2], blink: RM.blinkAt(t, 1), armL: ARMS.down.L, armR: ARMS.down.R };
     scene(ctx, t, {
-      set: 'hall', mode: 'lit', hatch: 0.75, cam: camLerp({ x: 700, y: 1170, z: 1.3 }, { x: 710, y: 1160, z: 1.42 }, ease(lt / 2.2)),
+      set: 'hall', mode: 'lit', hatch: 1, cam: camLerp({ x: 700, y: 1170, z: 1.3 }, { x: 710, y: 1160, z: 1.42 }, ease(lt / 2.2)),
       body: (g) => {
         g.save(); g.translate(TRAP.x + 250, TRAP.y); g.rotate(0.5); RM.boxTrap(g, 0, 0, TRAP.s * 0.95, 1); g.restore();
         drawChar(g, mom, t); drawChar(g, rudy, t); drawChar(g, mia, t);
@@ -408,7 +409,7 @@
     };
     const mia = { kind: 'mia', x: I.x, y: I.y, s: I.s, face: -1, expr: 'smug', look: [1, 0], blink: RM.blinkAt(t, 2), armR: [0.9, 2.3], armL: [-0.9, -2.3], holdR: (g) => { g.save(); g.translate(-20, 30); RM.kitten(g, 0, 60, 0.7, { t, expr: 'happy', noShadow: true }); g.restore(); } };
     scene(ctx, t, {
-      set: 'hall', mode: 'lit', hatch: 0.75, cam: camLerp({ x: 520, y: 1160, z: 1.45 }, { x: 500, y: 1170, z: 1.6 }, ease(lt / 2.2)),
+      set: 'hall', mode: 'lit', hatch: 1, cam: camLerp({ x: 520, y: 1160, z: 1.45 }, { x: 500, y: 1170, z: 1.6 }, ease(lt / 2.2)),
       body: (g) => { drawChar(g, mom, t); drawChar(g, mia, t); drawChar(g, rudy, t); },
     });
     if (cry) RM.burst(ctx, 280, 560, 110 * back(seg(t, 28.75, 28.95)), -0.2, 'NO!', '#7fe0ff', '#3fa0e0');
@@ -423,7 +424,7 @@
       armR: [0.9, 2.3], armL: [-0.9, -2.3], holdR: (g) => { g.save(); g.translate(-20, 30); RM.kitten(g, 0, 60, 0.7, { t, expr: wink ? 'happy' : 'normal', look: [-1, -0.5], noShadow: true }); g.restore(); },
     };
     scene(ctx, t, {
-      set: 'hall', mode: 'lit', hatch: 0.75, cam: camLerp({ x: I.x - 20, y: 1250, z: 2.3 }, { x: I.x - 20, y: 1240, z: 2.55 }, ease(lt / 1.6)), whip: lt / 0.2,
+      set: 'hall', mode: 'lit', hatch: 1, cam: camLerp({ x: I.x - 20, y: 1250, z: 2.3 }, { x: I.x - 20, y: 1240, z: 2.55 }, ease(lt / 1.6)), whip: lt / 0.2,
       body: (g) => drawChar(g, mia, t),
     });
     if (lt < 0.2) { ctx.save(); ctx.globalAlpha = 1 - lt / 0.2; for (let i = 0; i < 30; i++) { const r = RM.rng(i); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(0, r() * 1920, 1080, 4 + r() * 10); } ctx.restore(); }
