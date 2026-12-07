@@ -38,9 +38,9 @@ LINES = [
     ('l09', 'rudy', 17.3, "Okay ghost... show yourself.", 'scene'),
     ('l10', 'rudy', 20.25, "A... kitten?", 'scene'),
     ('l11', 'mia', 21.35, "Her name is Cookie.", 'scene'),
-    ('l12', 'mom', 23.5, "RUDY!!", 'scene'),
+    ('l12', 'mom', 23.5, "Oh! RUDY!!", 'scene'),
     ('l13', 'mom', 25.55, "Aww... we're keeping her!", 'scene'),
-    ('l14', 'mom', 27.6, "And YOU clean the litter box.", 'scene'),
+    ('l14', 'mom', 27.6, "And YOU... clean the litter box.", 'scene'),
     ('l15', 'mia', 29.85, "Too easy.", 'scene'),
 ]
 PAD = 0.3  # breathing room after a line before the shot cuts

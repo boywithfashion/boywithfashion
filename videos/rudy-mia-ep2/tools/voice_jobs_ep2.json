@@ -1,0 +1,17 @@
+[
+ {"id":"l01","who":"rudy","check":"Something is living in our attic","tries":[["Something... is living in our attic.",0.6,0.5],["Something is living in our attic...",0.55,0.5],["Something... is living in our attic.",0.65,0.45],["Something is living in our attic.",0.5,0.6]]},
+ {"id":"l02","who":"rudy","check":"Every night three AM","tries":[["Every night. Three A.M.",0.55,0.5],["Every single night. Three A.M.",0.5,0.5],["Every night... three A.M.",0.6,0.45],["Every night. Three AM.",0.5,0.6]]},
+ {"id":"l03","who":"rudy","check":"And our food keeps disappearing","tries":[["And our food keeps disappearing!",0.75,0.4],["And our food keeps DISAPPEARING!",0.7,0.45],["And our food keeps disappearing!",0.65,0.5],["And our food keeps disappearing!",0.8,0.4]]},
+ {"id":"l04","who":"mia","check":"Probably a ghost","tries":[["Probably a ghost.",0.5,0.5],["Probably... a ghost.",0.55,0.5],["Probably a ghost.",0.45,0.6],["Probably a ghost.",0.6,0.45]]},
+ {"id":"l05","who":"rudy","check":"Relax I've got a plan","tries":[["Relax. I've got a plan.",0.6,0.5],["Relax... I've got a plan.",0.65,0.45],["Relax. I have got a plan.",0.55,0.5],["Relax. I've got a plan.",0.5,0.6]]},
+ {"id":"l06","who":"rudy","check":"Ghost trap cookie bait","tries":[["Ghost trap. Cookie bait.",0.6,0.5],["Ghost trap... and cookie bait.",0.55,0.5],["Ghost trap. Cookie bait!",0.65,0.45],["Ghost trap. Cookie bait.",0.5,0.6]]},
+ {"id":"l07","who":"rudy","check":"Come on come on","tries":[["Come on... come on...",0.5,0.5],["Come on. Come on.",0.55,0.5],["Come on... come on...",0.45,0.6],["Come on, come on.",0.6,0.45]]},
+ {"id":"l08","who":"rudy","check":"Got you","tries":[["GOT YOU!",0.85,0.35],["Got you!!",0.8,0.4],["GOT YOU!",0.7,0.5],["Got you!",0.9,0.3]]},
+ {"id":"l09","who":"rudy","check":"Okay ghost show yourself","tries":[["Okay, ghost... show yourself.",0.6,0.5],["Okay ghost. Show yourself.",0.55,0.5],["Okay, ghost... show yourself...",0.65,0.45],["Okay ghost, show yourself.",0.5,0.6]]},
+ {"id":"l10","who":"rudy","check":"A kitten","tries":[["A... kitten?",0.6,0.5],["A kitten?",0.6,0.5],["A... a kitten?",0.65,0.45],["A kitten?!",0.55,0.6]]},
+ {"id":"l11","who":"mia","check":"Her name is Cookie","tries":[["Her name is Cookie.",0.55,0.5],["Her name... is Cookie.",0.5,0.5],["Her name is Cookie.",0.5,0.6],["Her name is Cookie.",0.6,0.45]]},
+ {"id":"l12","who":"mom","check":"Rudy","tries":[["Rudy!!",0.65,0.5],["RUDY!",0.7,0.5],["Rudy!!",0.75,0.45],["Rudy!",0.6,0.6]]},
+ {"id":"l13","who":"mom","check":"we're keeping her","tries":[["Awww... we're keeping her!",0.75,0.4],["Aww... we're keeping her.",0.7,0.45],["Oh... we're keeping her!",0.7,0.45],["Aww, we're keeping her!",0.65,0.5]]},
+ {"id":"l14","who":"mom","check":"And you clean the litter box","tries":[["And YOU clean the litter box.",0.7,0.45],["And you... clean the litter box.",0.65,0.5],["And YOU clean the litter box!",0.75,0.4],["And you clean the litter box.",0.6,0.55]]},
+ {"id":"l15","who":"mia","check":"Too easy","tries":[["Too easy.",0.6,0.5],["Too... easy.",0.55,0.5],["Too easy.",0.65,0.45],["Too easy!",0.5,0.6]]}
+]
