@@ -667,7 +667,9 @@
   RM.talkAt = function (kind, t) {
     const V = RM.VOICE;
     if (!V || !V.env[kind]) return 0;
-    const e = V.env[kind], f = t * V.fps, i = Math.floor(f), k = f - i;
+    // RM._T is the output (voice) timeline when the episode is time-warped
+    const tt = RM._T != null ? RM._T : t;
+    const e = V.env[kind], f = tt * V.fps, i = Math.floor(f), k = f - i;
     return (e[i] || 0) * (1 - k) + (e[i + 1] || 0) * k;
   };
 

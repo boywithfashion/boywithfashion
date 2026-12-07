@@ -544,7 +544,7 @@
     return 1600;
   }
 
-  function overlays(ctx, t) {
+  function overlays(ctx, t, T) {
     // the hook label
     if (t < 2.4) {
       const k = t < 0.05 ? 1 : back(clamp(0.6 + t * 3));
@@ -582,12 +582,12 @@
       const c = C[i];
       const next = C[i + 1];
       const end = next && next.t0 - c.t1 < 0.25 ? next.t0 : c.t1 + 0.12;
-      if (t >= c.t0 && t < end) {
+      if (T >= c.t0 && T < end) {
         const w = c.w.toUpperCase();
         ctx.font = '700 132px Poppins';
         const width = ctx.measureText(w).width;
         const size = width > 940 ? (132 * 940) / width : 132;
-        const pop = 1 + 0.18 * (1 - easeOut(seg(t, c.t0, c.t0 + 0.09)));
+        const pop = 1 + 0.18 * (1 - easeOut(seg(T, c.t0, c.t0 + 0.09)));
         const shout = /[A-Z]{3,}/.test(c.w) || c.w.endsWith('!');
         label(ctx, w, 540, capY(t), size, 0, pop, shout ? '#ffe14d' : '#fff');
         break;
@@ -595,7 +595,20 @@
     }
   }
 
-  RM.render = function (ctx, t) {
+  // output time T (voice timeline) -> authored animation time t (shots are stretched to fit the voices)
+  RM.toAuthored = function (T) {
+    const W = RM.WARP;
+    if (!W) return T;
+    const n = W.new, o = W.old;
+    if (T <= 0) return 0;
+    for (let i = 0; i < n.length - 1; i++) if (T < n[i + 1]) return o[i] + ((T - n[i]) / (n[i + 1] - n[i])) * (o[i + 1] - o[i]);
+    return o[o.length - 1];
+  };
+  if (RM.DURATION_OUT) RM.DURATION = RM.DURATION_OUT;
+
+  RM.render = function (ctx, T) {
+    RM._T = T;
+    const t = RM.toAuthored(T);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1080, 1920);
@@ -608,6 +621,6 @@
     const v = ctx.createRadialGradient(540, 960, 600, 540, 960, 1200);
     v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.32)');
     ctx.fillStyle = v; ctx.fillRect(0, 0, 1080, 1920);
-    overlays(ctx, t);
+    overlays(ctx, t, T);
   };
 })();

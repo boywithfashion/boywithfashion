@@ -6,7 +6,10 @@ Output: assets/audio/mix_raw.wav (then loudness-normalised to -14 LUFS by ffmpeg
 import numpy as np, wave, os, sys
 
 SR = 48000
-DUR = 35.0
+import json
+_TM = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'assets', 'voices', 'timing.json')))
+WARP = lambda x: float(np.interp(x, _TM['old'], _TM['new']))  # authored cue time -> output time
+DUR = _TM['duration']
 N = int(SR * DUR)
 rng = np.random.default_rng(11)
 mus = np.zeros((N, 2))
@@ -41,8 +44,8 @@ def lp_fast(x, k):  # moving-average low pass (vectorised)
     return np.concatenate([y, np.zeros(k - 1)])
 
 
-def place(buf, sig, at, gain=1.0, pan=0.0):
-    i = int(at * SR)
+def place(buf, sig, at, gain=1.0, pan=0.0, warped=True):
+    i = int((WARP(at) if warped else at) * SR)
     if i >= N:
         return
     sig = sig[: N - i]
@@ -278,6 +281,7 @@ BEAT = 60 / BPM
 
 
 def day_music(t0, t1, gain=1.0):
+    t0, t1 = WARP(t0), WARP(t1)
     chords = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
     melody = [76, 79, 81, 79, 76, 74, 72, 74, 76, 72, 69, 72, 74, 71, 67, 71]
     i = 0
@@ -288,44 +292,46 @@ def day_music(t0, t1, gain=1.0):
         # off-beat ukulele strums
         if i % 2 == 1:
             for k, m in enumerate(ch):
-                place(mus, pluck(midi(m), 0.3) * 0.12, t + k * 0.012, gain, -0.3)
+                place(mus, pluck(midi(m), 0.3) * 0.12, t + k * 0.012, gain, -0.3, warped=False)
         if i % 4 == 0:
-            place(mus, bass(midi(ch[0] - 24), 0.45) * 0.45, t, gain)
+            place(mus, bass(midi(ch[0] - 24), 0.45) * 0.45, t, gain, warped=False)
         if i % 4 == 2:
-            place(mus, bass(midi(ch[2] - 24), 0.3) * 0.3, t, gain)
+            place(mus, bass(midi(ch[2] - 24), 0.3) * 0.3, t, gain, warped=False)
         if i % 2 == 0:
-            place(mus, pluck(midi(melody[(i // 2) % 16]), 0.35, 1.4) * 0.13, t, gain, 0.25)
+            place(mus, pluck(midi(melody[(i // 2) % 16]), 0.35, 1.4) * 0.13, t, gain, 0.25, warped=False)
         # shaker
-        place(mus, lp_fast(noise(0.05), 1) * np.exp(-t_(0.05) * 80) * 0.06, t + BEAT / 4, gain, 0.4)
+        place(mus, lp_fast(noise(0.05), 1) * np.exp(-t_(0.05) * 80) * 0.06, t + BEAT / 4, gain, 0.4, warped=False)
         t += BEAT / 2
         i += 1
 
 
 def sneak_music(t0, t1, gain=1.0):
+    t0, t1 = WARP(t0), WARP(t1)
     line = [57, 0, 60, 0, 64, 0, 63, 62, 57, 0, 60, 0, 59, 0, 56, 0]
     i, t = 0, t0
     b = BEAT * 1.0
     while t < t1:
         m = line[i % 16]
         if m:
-            place(mus, pluck(midi(m), 0.18, 2.5) * 0.22, t, gain, -0.2)
+            place(mus, pluck(midi(m), 0.18, 2.5) * 0.22, t, gain, -0.2, warped=False)
         if i % 4 == 0:
-            place(mus, bass(midi(45), 0.25) * 0.4, t, gain)
+            place(mus, bass(midi(45), 0.25) * 0.4, t, gain, warped=False)
         if i % 2 == 1:
-            place(mus, tick(0.02, 5200) * 0.05, t, gain, 0.5)
+            place(mus, tick(0.02, 5200) * 0.05, t, gain, 0.5, warped=False)
         t += b / 2
         i += 1
 
 
 def drone(t0, d, gain=1.0):
+    t0, d = WARP(t0), WARP(t0 + d) - WARP(t0)
     t = t_(d)
     s = np.zeros_like(t)
     for m, a in [(45, 0.3), (52, 0.2), (57, 0.12), (58, 0.06)]:
         s += lp_fast(saw(midi(m) * (1 + 0.003 * np.sin(2 * np.pi * 0.3 * t)), t), 20) * a
     s *= np.minimum(1, t / 0.6) * np.minimum(1, (d - t) / 0.4)
-    place(mus, s, t0, gain)
+    place(mus, s, t0, gain, warped=False)
     for k, m in enumerate([81, 84, 83, 79, 81]):
-        place(mus, bell(midi(m), 0.9) * 0.18, t0 + 0.3 + k * 0.38, gain, 0.3)
+        place(mus, bell(midi(m), 0.9) * 0.18, t0 + 0.3 + k * 0.38, gain, 0.3, warped=False)
 
 
 # ---------------- ep2 extras ----------------
@@ -353,19 +359,20 @@ def logo():
 
 def creepy_bed(t0, t1, gain=1.0):
     """Low drone + a slow music-box line: the scary night bed."""
+    t0, t1 = WARP(t0), WARP(t1)
     d = t1 - t0
     t = t_(d)
     s = np.zeros_like(t)
     for m, a in [(40, 0.3), (47, 0.18), (52, 0.1)]:
         s += lp_fast(saw(midi(m) * (1 + 0.003 * np.sin(2 * np.pi * 0.25 * t)), t), 24) * a
     s *= np.minimum(1, t / 0.5) * np.minimum(1, (t1 - t0 - t) / 0.3)
-    place(mus, s, t0, gain * 0.8)
+    place(mus, s, t0, gain * 0.8, warped=False)
     line = [76, 75, 72, 0, 71, 72, 67, 0]
     k, tt = 0, t0 + 0.2
     while tt < t1 - 0.4:
         m = line[k % 8]
         if m:
-            place(mus, bell(midi(m), 1.0) * 0.16, tt, gain, 0.3)
+            place(mus, bell(midi(m), 1.0) * 0.16, tt, gain, 0.3, warped=False)
         tt += 0.42
         k += 1
 
